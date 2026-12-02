@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/guards";
-import { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
 import { petEmoji } from "@/lib/models/OwnerViewModel";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 import AddPetButton from "@/components/pets/AddPetButton";
+import {scope} from "@/lib/di/container";
 export const dynamic = "force-dynamic";
 
 const fmt = (d: Date) =>
@@ -35,9 +35,9 @@ export default async function ClientDetailPage({
 
     if (!Number.isInteger(userId)) notFound();
 
-    const client = await OwnerAccessor.getDetail(admin.id, userId);
-    if (!client) notFound();
-
+    const result = await scope().resolve("clientService").detail(admin.id, userId);
+    if (!result.ok) notFound();
+    const client = result.data;
     return (
         <div className="admPage">
             <div className="admContainer clientDetailPage">

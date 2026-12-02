@@ -1,10 +1,10 @@
 import { requireUser } from "@/lib/auth/guards";
-import { prisma } from "@/lib/prisma";
 import { petEmoji } from "@/lib/models/OwnerViewModel";
 import AddPetButton from "@/components/pets/AddPetButton";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 import { serviceLabel } from "@/lib/models/Appoinmentviewmodel";
 import Link from "next/link";
+import {scope} from "@/lib/di/container";
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Bucharest";
@@ -17,41 +17,8 @@ export default async function UserHomePage() {
     const user = await requireUser();
     const now = new Date();
 
-    const [pets, appointments, upcomingCount, subscription, vet] = await Promise.all([
-        prisma.pet.findMany({
-            where: { userId: user.id },
-            orderBy: { name: "asc" },
-            select: { id: true, name: true, type: true, breed: true, age: true },
-        }),
-        prisma.appointment.findMany({
-            where: { userId: user.id, date: { gte: now } },
-            orderBy: { date: "asc" },
-            take: 5,
-            select: { id: true, service: true, date: true, pet: { select: { name: true } } },
-        }),
-        prisma.appointment.count({ where: { userId: user.id, date: { gte: now } } }),
-        prisma.subscription.findFirst({
-            where: { userId: user.id, active: true },
-            orderBy: { startDate: "desc" },
-            select: {
-                startDate: true,
-                plan: {
-                    select: {
-                        name: true,
-                        price: true,
-                        priority: true,
-                        services: { select: { service: true, perMonth: true } },
-                    },
-                },
-            },
-        }),
-        user.vetId
-            ? prisma.admin.findUnique({
-                where: { id: user.vetId },
-                select: { firstName: true, lastName: true, phone: true },
-            })
-            : null,
-    ]);
+    const { pets, appointments, upcomingCount, subscription, vet } =
+        await scope().resolve("userDashboardService").getDashboard(user);
 
     const today = now.toLocaleDateString("ro-RO", {
         weekday: "long",

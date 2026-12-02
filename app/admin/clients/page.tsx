@@ -1,8 +1,8 @@
 
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/guards";
-import { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
+import {scope} from "@/lib/di/container";
 export const dynamic = "force-dynamic";
 
 const initials = (fullName: string) =>
@@ -15,8 +15,7 @@ const initials = (fullName: string) =>
 
 export default async function AdminClientsPage() {
     const admin = await requireAdmin();
-    const owners = await OwnerAccessor.getByVet(admin.id);
-
+    const owners = await scope().resolve("clientService").list(admin.id);
     return (
         <div className="admPage">
             <div className="admContainer clientsPage">
