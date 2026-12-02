@@ -1,41 +1,28 @@
-import { prisma } from "@/lib/prisma";
-import { PetAccessor } from "@/lib/accessors/PetAccessor";
-import { parsePet } from "@/lib/pets/PetForm";
-import { fail, jsonToFormData, validId, type ApiResponse } from "@/lib/api/http";
-import { toAppointmentDto } from "@/lib/dto/AppointmentDto";
-import { readAppointmentJson, validateAppointmentForm } from "@/lib/models/Appoinmentviewmodel";
 import { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
+import { PetAccessor } from "@/lib/accessors/PetAccessor";
+import { AppointmentService } from "@/lib/services/AppointmentService";
+import { PetService } from "@/lib/services/PetService";
+import { fromDelete, fromResult } from "@/lib/api/http";
 
-export const MeApiController = {
-    async addPet(userId: number, body: unknown): Promise<ApiResponse> {
-        const parsed = parsePet(jsonToFormData(body));
-        if ("error" in parsed) return fail(400, { form: parsed.error });
-        return { status: 201, body: await PetAccessor.create({ userId, ...parsed.data }) };
-    },
+type Deps = { petService: PetService; appointmentService: AppointmentService };
 
-    async removePet(userId: number, petId: number): Promise<ApiResponse> {
-        if (!validId(petId)) return fail(404, { id: "Animal inexistent sau fără acces." });
-        const res = await prisma.pet.deleteMany({ where: { id: petId, userId } });
-        if (res.count === 0) return fail(404, { id: "Animal inexistent sau fără acces." });
-        return { status: 204, body: null };
-    },
-    async addAppointment(userId: number, body: unknown): Promise<ApiResponse> {
-        const values = {...readAppointmentJson(body), userId: String(userId)};
-        const {errors, data} = validateAppointmentForm(values);
-        if (!data) return {status: 400, body: {errors}};
+export class MeApiController {
+    private readonly pets: PetService;
+    private readonly appointments: AppointmentService;
 
-        if (data.petId === null) return fail(400, {petId: "Alege animalul pe care îl programezi."});
-        if (!(await AppointmentAccessor.petBelongsToUser(data.petId, userId))) {
-            return fail(400, {petId: "Animalul nu îți aparține."});
-        }
-        if (data.adminId === null) return fail(400, {adminId: "Alege un veterinar."});
+    constructor({ petService, appointmentService }: Deps) {
+        this.pets = petService;
+        this.appointments = appointmentService;
+    }
 
-        try {
-            const id = await AppointmentAccessor.addEntity(data);
-            const row = await AppointmentAccessor.getByIdForApi(id);
-            return {status: 201, body: toAppointmentDto(row!)};
-        } catch {
-            return fail(400, {adminId: "Veterinarul selectat nu există."});
-        }
-    },
-};
+    async addPet(userId: number, body: unknown) { return fromResult(await this.pets.add(userId, body), 201); }
+    async removePet(userId: number, petId: number) { return fromDelete(await this.pets.removeOwned(userId, petId)); }
+    async addAppointment(userId: number, body: unknown) {
+        return fromResult(await this.appointments.createByUser(userId, body), 201);
+    }
+}
+
+export const meApiController = new MeApiController({
+    petService: new PetService({ petAccessor: PetAccessor }),
+    appointmentService: new AppointmentService({ appointmentAccessor: AppointmentAccessor }),
+});

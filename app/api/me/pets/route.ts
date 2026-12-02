@@ -1,5 +1,5 @@
 import { apiSession, unauthorized } from "@/lib/auth/apiGuard";
-import { MeApiController } from "@/lib/controllers/MeApiController";
+import { meApiController } from "@/lib/controllers/MeApiController";
 import { fail, readJson, respond } from "@/lib/api/http";
 
 export const dynamic = "force-dynamic";
@@ -9,5 +9,5 @@ export async function POST(req: Request) {
     if (!s) return unauthorized();
     const json = await readJson(req);
     if (json === null) return respond(fail(400, { form: "JSON invalid." }));
-    return respond(await MeApiController.addPet(s.id, json));
+    return respond(await meApiController.addPet(s.id, json));
 }
