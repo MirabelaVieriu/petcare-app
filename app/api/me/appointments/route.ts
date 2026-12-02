@@ -1,6 +1,6 @@
 import { apiSession, unauthorized } from "@/lib/auth/apiGuard";
-import { meApiController } from "@/lib/controllers/MeApiController";
 import { fail, readJson, respond } from "@/lib/api/http";
+import { api } from "@/lib/di/container";
 
 export const dynamic = "force-dynamic";
 
@@ -11,5 +11,5 @@ export async function POST(req: Request) {
     const json = await readJson(req);
     if (json === null) return respond(fail(400, { form: "JSON invalid." }));
 
-    return respond(await meApiController.addAppointment(s.id, json));
+    return respond(await api("meApiController").addAppointment(s.id, json));
 }

@@ -5,6 +5,14 @@ export interface AccountOption { id: number; label: string }
 export interface LoginOptions { vets: AccountOption[]; clients: AccountOption[] }
 
 export const AccountAccessor = {
+    async getVets(): Promise<AccountOption[]> {
+        const admins = await prisma.admin.findMany({
+            select: { id: true, firstName: true, lastName: true },
+            orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        });
+        return admins.map(a => ({ id: a.id, label: `${a.firstName} ${a.lastName}` }));
+    },
+
     async getLoginOptions(): Promise<LoginOptions> {
         const [admins, users] = await Promise.all([
             prisma.admin.findMany({
@@ -25,6 +33,30 @@ export const AccountAccessor = {
     async exists(role: Role, id: number): Promise<boolean> {
         if (role === "ADMIN") return (await prisma.admin.count({ where: { id } })) > 0;
         return (await prisma.user.count({ where: { id } })) > 0;
+    },
+
+    getAdmin(id: number) {
+        return prisma.admin.findUnique({ where: { id }, omit: { passwordHash: true } });
+    },
+
+    getUser(id: number) {
+        return prisma.user.findUnique({ where: { id }, omit: { passwordHash: true } });
+    },
+
+    getAdminForLogin(email: string) {
+        return prisma.admin.findUnique({ where: { email } });
+    },
+
+    getAdminId(id: number) {
+        return prisma.admin.findUnique({ where: { id }, select: { id: true } });
+    },
+
+    getAdminIdByEmail(email: string) {
+        return prisma.admin.findUnique({ where: { email }, select: { id: true } });
+    },
+
+    countAdmins() {
+        return prisma.admin.count();
     },
 
     async getName(role: Role, id: number): Promise<string | null> {

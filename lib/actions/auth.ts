@@ -2,9 +2,8 @@
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { UserAccessor } from "@/lib/accessors/UserAccessor";
 import { createSession, destroySession } from "@/lib/auth/session";
+import { api } from "@/lib/di/container";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -16,8 +15,8 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     const isAdmin = formData.get("role") === "admin";
 
     const account = isAdmin
-        ? await prisma.admin.findUnique({ where: { email } })
-        : await UserAccessor.getForLogin(email);
+        ? await api("accountAccessor").getAdminForLogin(email)
+        : await api("userAccessor").getForLogin(email);
 
     if (!account || !account.passwordHash || !(await bcrypt.compare(password, account.passwordHash))) {
         return { error: "Email sau parolă incorecte." };
@@ -44,22 +43,22 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     if (vetRaw) {
         const parsed = Number(vetRaw);
         const vet = Number.isInteger(parsed)
-            ? await prisma.admin.findUnique({ where: { id: parsed }, select: { id: true } })
+            ? await api("accountAccessor").getAdminId(parsed)
             : null;
         if (!vet) return { error: "Veterinar invalid." };
         vetId = vet.id;
-    } else if ((await prisma.admin.count()) > 0) {
+    } else if ((await api("accountAccessor").countAdmins()) > 0) {
         return { error: "Alege veterinarul." };
     }
 
 
     const [existingUser, existingAdmin] = await Promise.all([
-        UserAccessor.getByEmail(email),
-        prisma.admin.findUnique({ where: { email } }),
+        api("userAccessor").getByEmail(email),
+        api("accountAccessor").getAdminIdByEmail(email),
     ]);
     if (existingUser || existingAdmin) return { error: "Există deja un cont cu acest email." };
 
-    const user = await UserAccessor.create({
+    const user = await api("userAccessor").create({
         firstName,
         lastName,
         phone,

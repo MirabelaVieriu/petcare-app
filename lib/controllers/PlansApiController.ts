@@ -1,4 +1,3 @@
-import { PlanAccessor } from "@/lib/accessors/PlanAccessor";
 import { PlanService } from "@/lib/services/PlanService";
 import { fromDelete, fromResult, type ApiResponse } from "@/lib/api/http";
 
@@ -19,7 +18,3 @@ export class PlansApiController {
     async update(id: number, body: unknown) { return fromResult(await this.service.update(id, body)); }
     async remove(id: number) { return fromDelete(await this.service.remove(id)); }
 }
-
-export const plansApiController = new PlansApiController({
-    planService: new PlanService({ planAccessor: PlanAccessor }),
-});

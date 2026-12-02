@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { AccountAccessor } from "@/lib/accessors/AcountAccessor";
 import { getSession } from "@/lib/auth/session";
 import { logoutAction } from "@/lib/actions/auth";
 import { nunito } from "@/lib/fonts";
+import { api } from "@/lib/di/container";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHome() {
     const session = await getSession();
-    const name = session ? await AccountAccessor.getName("ADMIN", session.id) : null;
+    const name = session ? await api("accountAccessor").getName("ADMIN", session.id) : null;
 
     return (
         <div className={`dashPage ${nunito.className}`}>

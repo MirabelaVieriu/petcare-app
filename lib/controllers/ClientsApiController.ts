@@ -1,8 +1,4 @@
-import { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
-import { PetAccessor } from "@/lib/accessors/PetAccessor";
-import { UserAccessor } from "@/lib/accessors/UserAccessor";
 import { ClientService } from "@/lib/services/ClientService";
-import { PetService } from "@/lib/services/PetService";
 import { fromDelete, fromResult, type ApiResponse } from "@/lib/api/http";
 
 type Deps = { clientService: ClientService };
@@ -24,13 +20,3 @@ export class ClientsApiController {
     }
     async removePet(adminId: number, petId: number) { return fromDelete(await this.service.removePet(adminId, petId)); }
 }
-
-const petService = new PetService({ petAccessor: PetAccessor });
-
-export const clientsApiController = new ClientsApiController({
-    clientService: new ClientService({
-        ownerAccessor: OwnerAccessor,
-        userAccessor: UserAccessor,
-        petService,
-    }),
-});

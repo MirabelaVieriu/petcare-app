@@ -12,6 +12,7 @@ import {
 import type { PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
+import { AccountAccessor } from "@/lib/accessors/AcountAccessor";
 import { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
 import { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
 import { PetAccessor } from "@/lib/accessors/PetAccessor";
@@ -33,6 +34,7 @@ import { MeApiController } from "@/lib/controllers/MeApiController";
 export interface Cradle {
     // nivel acces date
     db: PrismaClient;
+    accountAccessor: typeof AccountAccessor;
     appointmentAccessor: typeof AppointmentAccessor;
     ownerAccessor: typeof OwnerAccessor;
     petAccessor: typeof PetAccessor;
@@ -75,6 +77,7 @@ function build(): AwilixContainer<Cradle> {
     c.register({
         // nivel acces date
         db: asValue(prisma),
+        accountAccessor: asValue(AccountAccessor),
         appointmentAccessor: asValue(AppointmentAccessor),
         ownerAccessor: asValue(OwnerAccessor),
         petAccessor: asValue(PetAccessor),

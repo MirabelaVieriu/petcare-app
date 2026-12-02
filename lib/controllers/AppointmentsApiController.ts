@@ -1,4 +1,3 @@
-import { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
 import { AppointmentService } from "@/lib/services/AppointmentService";
 import { fromDelete, fromResult, type ApiResponse } from "@/lib/api/http";
 
@@ -19,7 +18,3 @@ export class AppointmentsApiController {
     async update(id: number, body: unknown, adminId: number) { return fromResult(await this.service.updateByVet(id, body, adminId)); }
     async remove(id: number) { return fromDelete(await this.service.remove(id)); }
 }
-
-export const appointmentsApiController = new AppointmentsApiController({
-    appointmentService: new AppointmentService({ appointmentAccessor: AppointmentAccessor }),
-});

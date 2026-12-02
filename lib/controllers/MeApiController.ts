@@ -1,5 +1,3 @@
-import { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
-import { PetAccessor } from "@/lib/accessors/PetAccessor";
 import { AppointmentService } from "@/lib/services/AppointmentService";
 import { PetService } from "@/lib/services/PetService";
 import { fromDelete, fromResult } from "@/lib/api/http";
@@ -21,8 +19,3 @@ export class MeApiController {
         return fromResult(await this.appointments.createByUser(userId, body), 201);
     }
 }
-
-export const meApiController = new MeApiController({
-    petService: new PetService({ petAccessor: PetAccessor }),
-    appointmentService: new AppointmentService({ appointmentAccessor: AppointmentAccessor }),
-});

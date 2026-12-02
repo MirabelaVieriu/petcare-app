@@ -1,17 +1,14 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { api } from "@/lib/di/container";
 import { destroySession, getSession } from "./session";
 
 export const requireAdmin = cache(async () => {
     const s = await getSession();
     if (!s || s.role !== "ADMIN") redirect("/login/admin");
 
-    const admin = await prisma.admin.findUnique({
-        where: { id: s.id },
-        omit: { passwordHash: true },
-    });
+    const admin = await api("accountAccessor").getAdmin(s.id);
     if (!admin) redirect("/login/admin");
     return admin;
 });
@@ -20,10 +17,7 @@ export const requireUser = cache(async () => {
     const s = await getSession();
     if (!s || s.role !== "USER") redirect("/login/user");
 
-    const user = await prisma.user.findUnique({
-        where: { id: s.id },
-        omit: { passwordHash: true },
-    });
+    const user = await api("accountAccessor").getUser(s.id);
     if (!user) redirect("/login/user");
     return user;
 });
@@ -33,10 +27,7 @@ export async function redirectIfLoggedIn() {
     const s = await getSession();
     if (!s) return;
 
-    const exists =
-        s.role === "ADMIN"
-            ? await prisma.admin.findUnique({ where: { id: s.id }, select: { id: true } })
-            : await prisma.user.findUnique({ where: { id: s.id }, select: { id: true } });
+    const exists = await api("accountAccessor").exists(s.role, s.id);
 
     if (!exists) {
         await destroySession();
