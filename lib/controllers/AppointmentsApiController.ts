@@ -67,8 +67,14 @@ export const AppointmentsApiController = {
 
     /** DELETE /api/appointments/{id} */
     async remove(id: number): Promise<ApiResponse> {
-        if (!validId(id) || !(await AppointmentAccessor.getEntity(id))) return notFound();
-        await AppointmentAccessor.deleteEntity(id);
+        const appointment = validId(id) ? await AppointmentAccessor.getEntity(id) : null;
+        if (!appointment) return notFound();
+
+        if (appointment.date < new Date()) {
+            await AppointmentAccessor.softDelete(id);
+        } else {
+            await AppointmentAccessor.hardDelete(id);
+        }
         return { status: 204, body: null };
     },
 };

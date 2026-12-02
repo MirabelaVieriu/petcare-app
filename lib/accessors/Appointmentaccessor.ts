@@ -102,7 +102,23 @@ export const AppointmentAccessor = {
         const count = await prisma.pet.count({ where: { id: petId, userId } });
         return count > 0;
     },
+    async userIsActive(userId: number): Promise<boolean> {
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { id: true },
+        });
 
+        return user !== null;
+    },
+
+    async adminIsActive(adminId: number): Promise<boolean> {
+        const admin = await prisma.admin.findUnique({
+            where: { id: adminId },
+            select: { id: true },
+        });
+
+        return admin !== null;
+    },
     async addEntity(data: AppointmentData): Promise<number> {
         const created = await prisma.appointment.create({
             data: {

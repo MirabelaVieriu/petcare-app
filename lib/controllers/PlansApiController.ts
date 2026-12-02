@@ -51,7 +51,11 @@ export const PlansApiController = {
     async remove(id: number): Promise<ApiResponse> {
         if (!validId(id) || !(await PlanAccessor.getEntityById(id))) return notFound();
         try {
-            await PlanAccessor.deleteEntity(id);
+            if ((await PlanAccessor.countSubscriptions(id)) === 0) {
+                await PlanAccessor.hardDelete(id);
+            } else {
+                await PlanAccessor.archive(id);
+            }
             return { status: 204, body: null };
         } catch (e) {
             if (e instanceof Error && e.message.includes("abonamente active")) {
