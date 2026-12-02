@@ -1,44 +1,36 @@
-import { prisma } from "@/lib/prisma";
 import { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
 import { PetAccessor } from "@/lib/accessors/PetAccessor";
-import { parsePet } from "@/lib/pets/PetForm";
-import { fail, jsonToFormData, validId, type ApiResponse } from "@/lib/api/http";
+import { UserAccessor } from "@/lib/accessors/UserAccessor";
+import { ClientService } from "@/lib/services/ClientService";
+import { PetService } from "@/lib/services/PetService";
+import { fromDelete, fromResult, type ApiResponse } from "@/lib/api/http";
 
-const noClient = () => fail(404, { id: "Client inexistent sau fără acces." });
-const noPet = () => fail(404, { id: "Animal inexistent sau fără acces." });
+type Deps = { clientService: ClientService };
 
-export const ClientsApiController = {
+export class ClientsApiController {
+    private readonly service: ClientService;
+
+    constructor({ clientService }: Deps) {
+        this.service = clientService;
+    }
+
     async getAll(adminId: number): Promise<ApiResponse> {
-        return { status: 200, body: await OwnerAccessor.getByVet(adminId) };
-    },
+        return { status: 200, body: await this.service.list(adminId) };
+    }
+    async getById(adminId: number, id: number) { return fromResult(await this.service.detail(adminId, id)); }
+    async remove(adminId: number, id: number) { return fromDelete(await this.service.remove(adminId, id)); }
+    async addPet(adminId: number, clientId: number, body: unknown) {
+        return fromResult(await this.service.addPet(adminId, clientId, body), 201);
+    }
+    async removePet(adminId: number, petId: number) { return fromDelete(await this.service.removePet(adminId, petId)); }
+}
 
-    async getById(adminId: number, id: number): Promise<ApiResponse> {
-        const c = validId(id) ? await OwnerAccessor.getDetail(adminId, id) : null;
-        return c ? { status: 200, body: c } : noClient();
-    },
+const petService = new PetService({ petAccessor: PetAccessor });
 
-    async remove(adminId: number, id: number): Promise<ApiResponse> {
-        if (!validId(id) || !(await OwnerAccessor.getDetail(adminId, id))) return noClient();
-        await prisma.user.delete({ where: { id } });
-        return { status: 204, body: null };
-    },
-
-    async addPet(adminId: number, clientId: number, body: unknown): Promise<ApiResponse> {
-        if (!validId(clientId) || !(await OwnerAccessor.getDetail(adminId, clientId))) return noClient();
-        const parsed = parsePet(jsonToFormData(body));
-        if ("error" in parsed) return fail(400, { form: parsed.error });
-        const pet = await PetAccessor.create({ userId: clientId, ...parsed.data });
-        return { status: 201, body: pet };
-    },
-
-    async removePet(adminId: number, petId: number): Promise<ApiResponse> {
-        if (!validId(petId)) return noPet();
-        const pet = await prisma.pet.findFirst({
-            where: { id: petId, user: { vetId: adminId } },
-            select: { id: true },
-        });
-        if (!pet) return noPet();
-        await prisma.pet.delete({ where: { id: pet.id } });
-        return { status: 204, body: null };
-    },
-};
+export const clientsApiController = new ClientsApiController({
+    clientService: new ClientService({
+        ownerAccessor: OwnerAccessor,
+        userAccessor: UserAccessor,
+        petService,
+    }),
+});
