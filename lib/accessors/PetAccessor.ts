@@ -31,4 +31,22 @@ export class PetAccessor {
             where: { breed: { contains: breed, mode: "insensitive" } },
         });
     }
+    static countAppointments(petId: number) {
+        return prisma.appointment.count({ where: { petId } });
+    }
+    static async hardDelete(id: number) {
+        await prisma.pet.delete({ where: { id } });
+    }
+    static async softDelete(id: number) {
+        await prisma.pet.update({ where: { id }, data: { deletedAt: new Date() } });
+    }
+    static findActiveOfUser(userId: number, id: number) {
+        return prisma.pet.findFirst({ where: { id, userId, deletedAt: null }, select: { id: true } });
+    }
+    static findActiveOfVet(adminId: number, id: number) {
+        return prisma.pet.findFirst({
+            where: { id, deletedAt: null, user: { vetId: adminId } },
+            select: { id: true },
+        });
+    }
 }

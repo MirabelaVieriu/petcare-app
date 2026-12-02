@@ -27,3 +27,10 @@ export function parsePet(formData: FormData): { error: string } | { data: PetInp
 
     return { data: { name, type, breed, age } };
 }
+export function parsePetJson(body: unknown): { error: string } | { data: PetInput } {
+    const fd = new FormData();
+    if (body && typeof body === "object") {
+        for (const [k, v] of Object.entries(body)) if (v != null) fd.append(k, String(v));
+    }
+    return parsePet(fd);
+}

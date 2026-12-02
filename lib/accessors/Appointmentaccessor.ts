@@ -145,7 +145,11 @@ export const AppointmentAccessor = {
         });
     },
 
-    async deleteEntity(id: number): Promise<void> {
+    async hardDelete(id: number): Promise<void> {
         await prisma.appointment.delete({ where: { id } });
+    },
+
+    async softDelete(id: number): Promise<void> {
+        await prisma.appointment.update({ where: { id }, data: { deletedAt: new Date() } });
     },
 };
