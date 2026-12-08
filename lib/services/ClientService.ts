@@ -1,13 +1,18 @@
 import type { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
 import type { UserAccessor } from "@/lib/accessors/UserAccessor";
 import type { PetService } from "./PetService";
-import type { OwnerDetailViewModel } from "@/lib/models/OwnerViewModel";
+import type { Logger } from "winston";
+import { CacheKeys, CachePrefix } from "@/lib/cache/CacheKeys";
+import type { ICache } from "@/lib/cache/ICache";
+import type { OwnerViewModel,OwnerDetailViewModel } from "@/lib/models/OwnerViewModel";
 import { deleted, failure, success, type DeleteMode, type Result } from "./result";
 
 type Deps = {
     ownerAccessor: typeof OwnerAccessor;
     userAccessor: typeof UserAccessor;
     petService: PetService;
+    cache: ICache;
+    logger: Logger;
 };
 
 const validId = (id: number) => Number.isInteger(id) && id > 0;
@@ -17,31 +22,39 @@ export class ClientService {
     private readonly owners: typeof OwnerAccessor;
     private readonly users: typeof UserAccessor;
     private readonly pets: PetService;
+    private readonly cache: ICache;
+    private readonly log: Logger;
 
-    constructor({ ownerAccessor, userAccessor, petService }: Deps) {
+    constructor({ ownerAccessor, userAccessor, petService, cache, logger }: Deps) {
         this.owners = ownerAccessor;
         this.users = userAccessor;
         this.pets = petService;
+        this.cache = cache;
+        this.log = logger.child({ service: "ClientService" });
     }
 
-    list(adminId: number) {
-        return this.owners.getByVet(adminId);
+
+    list(adminId: number): Promise<OwnerViewModel[]> {
+    return this.cache.getOrSet(CacheKeys.clientsOfVet(adminId), () => this.owners.getByVet(adminId));
     }
 
     async detail(adminId: number, id: number): Promise<Result<OwnerDetailViewModel>> {
-        const client = validId(id) ? await this.owners.getDetail(adminId, id) : null;
+        const client = validId(id)
+            ? await this.cache.getOrSet(CacheKeys.client(adminId, id), () => this.owners.getDetail(adminId, id))
+            : null;
         return client ? success(client) : noClient();
     }
 
     async remove(adminId: number, id: number): Promise<Result<DeleteMode>> {
         if (!validId(id) || !(await this.owners.getDetail(adminId, id))) return noClient();
+        const mode: DeleteMode = (await this.users.historyCount(id)) === 0 ? "hard" : "soft";
+        if (mode === "hard") await this.users.hardDelete(id);
+        else await this.users.softDelete(id);
 
-        if ((await this.users.historyCount(id)) === 0) {
-            await this.users.hardDelete(id);
-            return deleted("hard");
-        }
-        await this.users.softDelete(id);
-        return deleted("soft");
+        this.cache.removeByPattern(CachePrefix.clients);
+        this.cache.removeByPattern(CachePrefix.appointments);
+        this.log.info("Client deleted", { clientId: id, adminId, mode });
+        return deleted(mode);
     }
 
     async addPet(adminId: number, clientId: number, body: unknown) {

@@ -1,5 +1,9 @@
 import type { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
+import type { Logger } from "winston";
+import { CacheKeys, CachePrefix } from "@/lib/cache/CacheKeys";
+import type { ICache } from "@/lib/cache/ICache";
 import { toAppointmentDto, toAppointmentDtos, type AppointmentDto } from "@/lib/dto/AppointmentDto";
+import { describeError } from "@/lib/logging/describeError";
 import {
     readAppointmentJson,
     validateAppointmentForm,
@@ -7,30 +11,51 @@ import {
 } from "@/lib/models/Appoinmentviewmodel";
 import { deleted, failure, success, type DeleteMode, type Errors, type Result } from "./result";
 
-type Deps = { appointmentAccessor: typeof AppointmentAccessor };
+type Deps = { appointmentAccessor: typeof AppointmentAccessor;
+    cache: ICache;
+    logger: Logger;
+};
 
 const validId = (id: number) => Number.isInteger(id) && id > 0;
 const notFound = () => failure("not_found", { id: "Programarea nu există." });
 
 export class AppointmentService {
     private readonly data: typeof AppointmentAccessor;
+    private readonly cache: ICache;
+    private readonly log: Logger;
 
-    constructor({ appointmentAccessor }: Deps) {
+    constructor({ appointmentAccessor, cache, logger }: Deps) {
         this.data = appointmentAccessor;
+        this.cache = cache;
+        this.log = logger.child({ service: "AppointmentService" });
     }
 
-    listForView() { return this.data.getEntities(); }
-    formOptions() { return this.data.getFormOptions(); }
+    listForView() {
+        return this.cache.getOrSet(CacheKeys.appointmentsView, () => this.data.getEntities());
+    }
+
+    formOptions() {
+        return this.cache.getOrSet(CacheKeys.appointmentForm, () => this.data.getFormOptions());
+    }
     formOptionsForUser(userId: number) { return this.data.getFormOptionsForUser(userId); }
-    getForEdit(id: number) { return this.data.getEntity(id); }
-
-    async list(): Promise<AppointmentDto[]> {
-        return toAppointmentDtos(await this.data.getAllForApi());
+    getForEdit(id: number) {
+        return validId(id) ? this.cache.getOrSet(CacheKeys.appointmentEdit(id), () => this.data.getEntity(id))
+            : Promise.resolve(null);
     }
+
+    list(): Promise<AppointmentDto[]> {
+        return this.cache.getOrSet(CacheKeys.appointmentsAll, async () =>
+            toAppointmentDtos(await this.data.getAllForApi())
+        );    }
 
     async getById(id: number): Promise<Result<AppointmentDto>> {
-        const row = validId(id) ? await this.data.getByIdForApi(id) : null;
-        return row ? success(toAppointmentDto(row)) : notFound();
+        const dto = validId(id)
+            ? await this.cache.getOrSet<AppointmentDto | null>(CacheKeys.appointment(id), async () => {
+                const row = await this.data.getByIdForApi(id);
+                return row ? toAppointmentDto(row) : null;
+            })
+            : null;
+        return dto ? success(dto) : notFound();
     }
 
     createByVet(body: unknown, adminId: number): Promise<Result<AppointmentDto>> {
@@ -45,24 +70,27 @@ export class AppointmentService {
 
         try {
             await this.data.updateEntity(id, v.data);
-            return this.reload(id);
-        } catch {
+        } catch (e) {
+            this.log.error("Appointment update failed", { appointmentId: id, ...describeError(e) });
             return failure("validation", { form: "Client sau veterinar inexistent." });
         }
-    }
 
+        this.invalidate();
+        this.log.info("Appointment updated", { appointmentId: id, adminId });
+        return this.reload(id);
+    }
     async createByUser(userId: number, body: unknown): Promise<Result<AppointmentDto>> {
         const v = await this.validate(body, { userId: String(userId) });
         if (!v.ok) return v;
 
         if (v.data.petId === null) {
-            return failure("validation", { petId: "Alege animalul pe care îl programezi." });
+            return this.reject({ petId: "Alege animalul pe care îl programezi." });
         }
         if (v.data.adminId === null) {
-            return failure("validation", { adminId: "Alege un veterinar." });
+            return this.reject({ adminId: "Alege un veterinar." });
         }
         if (!(await this.data.adminIsActive(v.data.adminId))) {
-            return failure("validation", { adminId: "Veterinarul selectat nu există." });
+            return this.reject({ adminId: "Veterinarul selectat nu există." });
         }
         return this.insert(v.data);
     }
@@ -71,13 +99,25 @@ export class AppointmentService {
         const row = validId(id) ? await this.data.getEntity(id) : null;
         if (!row) return notFound();
 
-        if (row.date < new Date()) {
-            await this.data.softDelete(id);
-            return deleted("soft");
-        }
-        await this.data.hardDelete(id);
-        return deleted("hard");
+        const mode: DeleteMode = row.date < new Date() ? "soft" : "hard";
+        if (mode === "soft") await this.data.softDelete(id);
+        else await this.data.hardDelete(id);
+
+        this.invalidate();
+        this.log.info("Appointment deleted", { appointmentId: id, mode });
+        return deleted(mode);
     }
+
+    //-------------------
+    private invalidate() {
+        this.cache.removeByPattern(CachePrefix.appointments);
+        this.cache.removeByPattern(CachePrefix.clients);
+    }
+    private reject(errors: Errors): Result<never> {
+        this.log.warn("Appointment validation failed", { errors });
+        return failure("validation", errors);
+    }
+
 
     private async validate(
         body: unknown,
@@ -87,10 +127,10 @@ export class AppointmentService {
         if (!data) return failure("validation", errors as Errors);
 
         if (!(await this.data.userIsActive(data.userId))) {
-            return failure("validation", { userId: "Clientul nu există." });
+            return this.reject({ userId: "Clientul nu există." });
         }
         if (data.petId !== null && !(await this.data.petBelongsToUser(data.petId, data.userId))) {
-            return failure("validation", { petId: "Animalul nu aparține clientului ales." });
+            return this.reject({ petId: "Animalul nu aparține clientului ales." });
         }
         return success(data);
     }
@@ -104,13 +144,25 @@ export class AppointmentService {
     }
 
     private async insert(data: AppointmentData): Promise<Result<AppointmentDto>> {
+        let id: number;
         try {
-            const id = await this.data.addEntity(data);
-            return this.reload(id);
-        } catch {
+            id = await this.data.addEntity(data);
+        } catch (e) {
+            this.log.error("Appointment creation failed", { userId: data.userId, ...describeError(e) });
             return failure("validation", { form: "Client sau veterinar inexistent." });
         }
+
+        this.invalidate();
+        this.log.info("Appointment created", {
+            appointmentId: id,
+            userId: data.userId,
+            petId: data.petId,
+            adminId: data.adminId,
+            service: data.service,
+        });
+        return this.reload(id);
     }
+    
 
     private async reload(id: number): Promise<Result<AppointmentDto>> {
         const row = await this.data.getByIdForApi(id);
