@@ -37,7 +37,12 @@ export class AppointmentService {
     formOptions() {
         return this.cache.getOrSet(CacheKeys.appointmentForm, () => this.data.getFormOptions());
     }
-    formOptionsForUser(userId: number) { return this.data.getFormOptionsForUser(userId); }
+    formOptionsForUser(userId: number) {
+        return this.cache.getOrSet(
+            CacheKeys.appointmentFormForUser(userId),
+            () => this.data.getFormOptionsForUser(userId)
+        );
+    }
     getForEdit(id: number) {
         return validId(id) ? this.cache.getOrSet(CacheKeys.appointmentEdit(id), () => this.data.getEntity(id))
             : Promise.resolve(null);
@@ -112,6 +117,8 @@ export class AppointmentService {
     private invalidate() {
         this.cache.removeByPattern(CachePrefix.appointments);
         this.cache.removeByPattern(CachePrefix.clients);
+        this.cache.removeByPattern(CachePrefix.userDashboards);
+        this.cache.removeByPattern(CachePrefix.adminDashboards);
     }
     private reject(errors: Errors): Result<never> {
         this.log.warn("Appointment validation failed", { errors });

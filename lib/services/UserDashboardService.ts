@@ -1,15 +1,23 @@
 import type { PrismaClient } from "@prisma/client";
+import type { ICache } from "@/lib/cache/ICache";
+import { CacheKeys } from "@/lib/cache/CacheKeys";
 
-type Deps = { db: PrismaClient };
+type Deps = { db: PrismaClient; cache: ICache };
 
 export class UserDashboardService {
     private readonly db: PrismaClient;
+    private readonly cache: ICache;
 
-    constructor({ db }: Deps) {
+    constructor({ db, cache }: Deps) {
         this.db = db;
+        this.cache = cache;
     }
 
-    async getDashboard(user: { id: number; vetId: number | null }) {
+    getDashboard(user: { id: number; vetId: number | null }) {
+        return this.cache.getOrSet(CacheKeys.userDashboard(user.id), () => this.loadDashboard(user));
+    }
+
+    private async loadDashboard(user: { id: number; vetId: number | null }) {
         const now = new Date();
         const upcoming = { userId: user.id, deletedAt: null, date: { gte: now } };
 

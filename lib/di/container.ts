@@ -27,13 +27,15 @@ import { PlanService } from "@/lib/services/PlanService";
 import { PetService } from "@/lib/services/PetService";
 import { ClientService } from "@/lib/services/ClientService";
 import { UserDashboardService } from "@/lib/services/UserDashboardService";
+import { AdminDashboardService } from "@/lib/services/AdminDashboardService";
 import { InstanceIdService } from "@/lib/services/InstanceIdService";
 
 import { AppointmentsApiController } from "@/lib/controllers/AppointmentsApiController";
 import { PlansApiController } from "@/lib/controllers/PlansApiController";
 import { ClientsApiController } from "@/lib/controllers/ClientsApiController";
 import { MeApiController } from "@/lib/controllers/MeApiController";
-
+import { AccountAccessor } from "@/lib/accessors/AcountAccessor";
+import { DashboardAccessor } from "@/lib/accessors/dashboard";
 export interface Cradle {
     // infrastructură
     db: PrismaClient;
@@ -45,12 +47,15 @@ export interface Cradle {
     petAccessor: typeof PetAccessor;
     planAccessor: typeof PlanAccessor;
     userAccessor: typeof UserAccessor;
+    accountAccessor: typeof AccountAccessor;
+    dashboardAccessor: typeof DashboardAccessor;
     // nivel servicii
     appointmentService: AppointmentService;
     planService: PlanService;
     petService: PetService;
     clientService: ClientService;
     userDashboardService: UserDashboardService;
+    adminDashboardService: AdminDashboardService;
     // nivel prezentare
     appointmentsApiController: AppointmentsApiController;
     plansApiController: PlansApiController;
@@ -92,13 +97,15 @@ function build(): AwilixContainer<Cradle> {
         petAccessor: asValue(PetAccessor),
         planAccessor: asValue(PlanAccessor),
         userAccessor: asValue(UserAccessor),
-
+        accountAccessor: asValue(AccountAccessor),
+        dashboardAccessor: asValue(DashboardAccessor),
         // nivel servicii
         appointmentService: asClass(AppointmentService, { lifetime }),
         planService: asClass(PlanService, { lifetime }),
         petService: asClass(PetService, { lifetime }),
         clientService: asClass(ClientService, { lifetime }),
         userDashboardService: asClass(UserDashboardService, { lifetime }),
+        adminDashboardService: asClass(AdminDashboardService, { lifetime }),
 
         // nivel prezentare
         appointmentsApiController: asClass(AppointmentsApiController, { lifetime }),
