@@ -53,6 +53,8 @@ export class ClientService {
 
         this.cache.removeByPattern(CachePrefix.clients);
         this.cache.removeByPattern(CachePrefix.appointments);
+        this.cache.removeByPattern(CachePrefix.userDashboards);
+        this.cache.removeByPattern(CachePrefix.adminDashboards);
         this.log.info("Client deleted", { clientId: id, adminId, mode });
         return deleted(mode);
     }

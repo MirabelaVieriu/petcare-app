@@ -58,6 +58,8 @@ export class PetService {
     private invalidate() {
         this.cache.removeByPattern(CachePrefix.clients);
         this.cache.removeByPattern(CachePrefix.appointments);
+        this.cache.removeByPattern(CachePrefix.userDashboards);
+        this.cache.removeByPattern(CachePrefix.adminDashboards);
     }
 
 

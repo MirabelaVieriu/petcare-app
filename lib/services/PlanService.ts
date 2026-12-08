@@ -119,6 +119,8 @@ export class PlanService {
     private invalidate() {
     this.cache.removeByPattern(CachePrefix.plans);
     this.cache.removeByPattern(CachePrefix.clients);
+    this.cache.removeByPattern(CachePrefix.userDashboards);
+    this.cache.removeByPattern(CachePrefix.adminDashboards);
 }
 
 private reject(errors: Errors): Result<never> {

@@ -27,7 +27,8 @@ export async function redirectIfLoggedIn() {
     const s = await getSession();
     if (!s) return;
 
-    const exists = await api("accountAccessor").exists(s.role, s.id);
+    const exists = await api(
+        "accountAccessor").exists(s.role, s.id);
 
     if (!exists) {
         await destroySession();

@@ -6,7 +6,7 @@ import { api } from "@/lib/di/container";
 
 export default async function RegisterPage() {
   await redirectIfLoggedIn();
-    const vets = await api("accountAccessor").getVets();
+    const { vets } = await api("accountAccessor").getLoginOptions();
 
   return (
     <div className={`loginPage ${nunito.className}`}>
