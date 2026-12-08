@@ -11,8 +11,11 @@ import {
 } from "awilix";
 import type { PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { Logger } from "winston";
+import { rootLogger } from "@/lib/logging/logger";
+import type { ICache } from "@/lib/cache/ICache";
+import { MemoryCacheService } from "@/lib/cache/MemoryCacheService";
 
-import { AccountAccessor } from "@/lib/accessors/AcountAccessor";
 import { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
 import { OwnerAccessor } from "@/lib/accessors/OwnerAccessor";
 import { PetAccessor } from "@/lib/accessors/PetAccessor";
@@ -32,9 +35,11 @@ import { ClientsApiController } from "@/lib/controllers/ClientsApiController";
 import { MeApiController } from "@/lib/controllers/MeApiController";
 
 export interface Cradle {
-    // nivel acces date
+    // infrastructură
     db: PrismaClient;
-    accountAccessor: typeof AccountAccessor;
+    logger: Logger;
+    cache: ICache;
+    // nivel acces date
     appointmentAccessor: typeof AppointmentAccessor;
     ownerAccessor: typeof OwnerAccessor;
     petAccessor: typeof PetAccessor;
@@ -70,14 +75,18 @@ function build(): AwilixContainer<Cradle> {
     const lifetime = configuredLifetime();
 
     const c = createContainer<Cradle>({
-        injectionMode: InjectionMode.PROXY, // constructorul primește un obiect cu dependențele
-        strict: true,                       // interzice un singleton care depinde de un scoped
+        injectionMode: InjectionMode.PROXY,
+        strict: true,
     });
 
     c.register({
-        // nivel acces date
+        //infrastructura
         db: asValue(prisma),
-        accountAccessor: asValue(AccountAccessor),
+        logger: asValue(rootLogger),
+        cache: asClass(MemoryCacheService, { lifetime: Lifetime.SINGLETON }),
+
+        // nivel acces date
+
         appointmentAccessor: asValue(AppointmentAccessor),
         ownerAccessor: asValue(OwnerAccessor),
         petAccessor: asValue(PetAccessor),
