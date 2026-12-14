@@ -5,7 +5,7 @@ import { emptyAppointmentForm } from "@/lib/models/Appoinmentviewmodel";
 import styles from "@/app/admin/appontments/appointments.module.css";
 import {scope} from "@/lib/di/container";
 export const dynamic = "force-dynamic";
-
+import styles from "@/app/admin/appointments/appointments.module.css";
 export default async function UserNewAppointmentPage() {
     const user = await requireUser();
     const options = await scope().resolve("appointmentService").formOptionsForUser(user.id);
