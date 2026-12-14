@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AppointmentsList from "@/components/appointmet/AppointmentsList";
 import styles from "./appointments.module.css";
+import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,5 @@ export default async function AppointmentsIndex() {
                     <AppointmentsList />
                 </div>
             </div>
-        </div>
     );
 }

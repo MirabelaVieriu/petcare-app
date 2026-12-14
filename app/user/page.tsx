@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth/guards";
 import { petEmoji } from "@/lib/models/OwnerViewModel";
+import { serviceLabel } from "@/lib/models/Appoinmentviewmodel";
 import AddPetButton from "@/components/pets/AddPetButton";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 import { serviceLabel } from "@/lib/models/Appoinmentviewmodel";

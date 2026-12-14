@@ -30,5 +30,6 @@ export default async function CreatePlanView() {
                 />
             </div>
         </div>
+
     );
 }
