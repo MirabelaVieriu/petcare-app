@@ -42,5 +42,8 @@ yarn-error.log*
 next-env.d.ts
 /docs/
 /.idea/
+/.agents/
+/.claude/
+/.windsurf/
 
 /logs
