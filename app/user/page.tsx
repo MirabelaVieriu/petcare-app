@@ -3,7 +3,6 @@ import { petEmoji } from "@/lib/models/OwnerViewModel";
 import { serviceLabel } from "@/lib/models/Appoinmentviewmodel";
 import AddPetButton from "@/components/pets/AddPetButton";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
-import { serviceLabel } from "@/lib/models/Appoinmentviewmodel";
 import Link from "next/link";
 import {scope} from "@/lib/di/container";
 export const dynamic = "force-dynamic";

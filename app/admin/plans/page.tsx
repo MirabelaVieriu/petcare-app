@@ -3,7 +3,6 @@ import { PlansController } from "@/lib/controllers/PlansController";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 
 import styles from "./plans.module.css";
-import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 
 export const dynamic = "force-dynamic";
 

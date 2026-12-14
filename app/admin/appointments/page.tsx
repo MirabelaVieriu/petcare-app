@@ -24,5 +24,6 @@ export default async function AppointmentsIndex() {
                     <AppointmentsList />
                 </div>
             </div>
+        </div>
     );
 }
