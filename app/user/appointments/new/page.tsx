@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/guards";
 import AppointmentForm from "@/components/appointmet/AppointmentForm";
 import { emptyAppointmentForm } from "@/lib/models/Appoinmentviewmodel";
-import styles from "@/app/admin/appontments/appointments.module.css";
 import {scope} from "@/lib/di/container";
 export const dynamic = "force-dynamic";
 import styles from "@/app/admin/appointments/appointments.module.css";
