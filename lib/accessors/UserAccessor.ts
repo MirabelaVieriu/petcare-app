@@ -66,4 +66,18 @@ export class UserAccessor {
             },
         });
     }
+    static async historyCount(id: number): Promise<number> {
+        const [pets, appointments, subscriptions] = await Promise.all([
+            prisma.pet.count({ where: { userId: id } }),
+            prisma.appointment.count({ where: { userId: id } }),
+            prisma.subscription.count({ where: { userId: id } }),
+        ]);
+        return pets + appointments + subscriptions;
+    }
+    static async hardDelete(id: number) {
+        await prisma.user.delete({ where: { id } });
+    }
+    static async softDelete(id: number) {
+        await prisma.user.update({ where: { id }, data: { deletedAt: new Date() } });
+    }
 }

@@ -13,6 +13,9 @@ model User {
   firstName     String
   lastName      String
   phone         String
+  createdAt     DateTime       @default(now())
+  deletedAt     DateTime? // stergere logica: contul nu mai poate face login
+  anonymizedAt  DateTime? // datele personale au fost inlocuite
   vetId         Int?
   vet           Admin?         @relation("UserVet", fields: [vetId], references: [id], onDelete: SetNull)
   appointments  Appointment[]
@@ -20,18 +23,21 @@ model User {
   subscriptions Subscription[]
 
   @@index([vetId])
+  @@index([createdAt])
+  @@index([deletedAt])
 }
 
 model Admin {
-  id           Int           @id @default(autoincrement())
-  email        String        @unique
-  passwordHash String
-  firstName    String
-  lastName     String
-  phone        String
-  appointments Appointment[]
-  plans        Plan[]
-  clients      User[]        @relation("UserVet")
+  id            Int           @id @default(autoincrement())
+  email         String        @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  phone         String
+  deactivatedAt DateTime? // niciodata sters fizic
+  appointments  Appointment[]
+  plans         Plan[]
+  clients       User[]        @relation("UserVet")
 }
 
 model Plan {
@@ -41,11 +47,13 @@ model Plan {
   price         Int
   discount      Int            @default(0)
   priority      Boolean        @default(false)
-  admin         Admin          @relation(fields: [adminId], references: [id])
+  archivedAt    DateTime? // planul nu mai poate fi ales, abonamentele vechi raman valide
+  admin         Admin          @relation(fields: [adminId], references: [id], onDelete: Restrict)
   services      PlanService[]
   subscriptions Subscription[]
 }
 
+// Configuratie, nu istoric: se poate sterge fizic la editarea planului.
 model PlanService {
   id       Int         @id @default(autoincrement())
   planId   Int
@@ -57,13 +65,14 @@ model PlanService {
 }
 
 model Subscription {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   userId    Int
   planId    Int
-  startDate DateTime @default(now())
-  active    Boolean  @default(true)
-  plan      Plan     @relation(fields: [planId], references: [id])
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startDate DateTime  @default(now())
+  endDate   DateTime? // setat la anulare/schimbare plan
+  active    Boolean   @default(true)
+  plan      Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId, active])
 }
@@ -75,22 +84,28 @@ model Pet {
   type         String
   age          Int?
   breed        String?
+  deletedAt    DateTime? // stergere logica (istoricul medical ramane)
   appointments Appointment[]
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
 }
 
 model Appointment {
-  id      Int         @id @default(autoincrement())
-  userId  Int
-  petId   Int?
-  adminId Int?
-  service ServiceType
-  date    DateTime
-  admin   Admin?      @relation(fields: [adminId], references: [id])
-  pet     Pet?        @relation(fields: [petId], references: [id])
-  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        Int               @id @default(autoincrement())
+  userId    Int
+  petId     Int?
+  adminId   Int?
+  service   ServiceType
+  date      DateTime
+  status    AppointmentStatus @default(SCHEDULED)
+  deletedAt DateTime? // ascunsa din UI, ramane in baza de date
+  admin     Admin?            @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  pet       Pet?              @relation(fields: [petId], references: [id], onDelete: Restrict)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId, service, date])
+  @@index([petId])
 }
 
 enum ServiceType {
@@ -100,4 +115,11 @@ enum ServiceType {
   GROOMING
   VACCINE
   HOME_VISIT
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  DONE
+  CANCELLED
+  NO_SHOW
 }

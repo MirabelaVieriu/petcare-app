@@ -1,18 +1,9 @@
-import { AppointmentAccessor } from "@/lib/accessors/Appointmentaccessor";
+import { scope } from "@/lib/di/container";
+
+const service = () => scope().resolve("appointmentService");
 
 export const AppointmentsController = {
-    /** GET /admin/appointments */
-    index() {
-        return AppointmentAccessor.getEntities();
-    },
-
-    /** GET /admin/appointments/new */
-    createForm() {
-        return AppointmentAccessor.getFormOptions();
-    },
-
-    /** GET /admin/appointments/[id]/edit */
-    getById(id: number) {
-        return AppointmentAccessor.getEntity(id);
-    },
+    index: () => service().listForView(),
+    createForm: () => service().formOptions(),
+    getById: (id: number) => service().getForEdit(id),
 };

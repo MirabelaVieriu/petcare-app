@@ -79,12 +79,15 @@ export const PlanAccessor = {
         });
     },
 
-    async deleteEntity(id: number): Promise<void> {
-        const activeSubscriptions = await prisma.subscription.count({ where: { planId: id, active: true } });
-        if (activeSubscriptions > 0) {
-            throw new Error("Planul are abonamente active și nu poate fi șters.");
-        }
+    countSubscriptions(planId: number): Promise<number> {
+        return prisma.subscription.count({ where: { planId } });
+    },
 
+    async hardDelete(id: number): Promise<void> {
         await prisma.plan.delete({ where: { id } });
+    },
+
+    async archive(id: number): Promise<void> {
+        await prisma.plan.update({ where: { id }, data: { archivedAt: new Date() } });
     },
 };

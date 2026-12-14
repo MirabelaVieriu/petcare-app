@@ -1,40 +1,24 @@
 import { notFound } from "next/navigation";
-import { PlanAccessor } from "@/lib/accessors/PlanAccessor";
-import {emptyPlanForm, toFormValues} from "@/lib/models/PlanViewModel";
+import { scope } from "@/lib/di/container";
 
-function assertValidId(id: number) {
-    if (!Number.isInteger(id) || id <= 0) notFound();
-}
+const service = () => scope().resolve("planService");
 
 export const PlansController = {
     async index() {
-        return { plans: await PlanAccessor.getEntities() };
+        return { plans: await service().list() };
     },
 
     async details(id: number) {
-        assertValidId(id);
-        const plan = await PlanAccessor.getEntityById(id);
-        if (!plan) notFound();
-        return { plan };
+        const r = await service().getById(id);
+        if (!r.ok) notFound();
+        return { plan: r.data };
     },
 
-    async createGet() {
-        return {
-            admins: await PlanAccessor.getAdminOptions(),
-            values: emptyPlanForm,
-        };
-    },
-
-
+    createGet: () => service().createForm(),
 
     async editGet(id: number) {
-        assertValidId(id);
-        const [plan, admins] = await Promise.all([
-            PlanAccessor.getEntityById(id),
-            PlanAccessor.getAdminOptions(),
-        ]);
-        if (!plan) notFound();
-        return { plan, admins, values: toFormValues(plan) };
+        const r = await service().editForm(id);
+        if (!r.ok) notFound();
+        return r.data;
     },
-
 };
