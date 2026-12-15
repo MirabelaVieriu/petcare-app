@@ -31,14 +31,24 @@ export class PetAccessor {
             where: { breed: { contains: breed, mode: "insensitive" } },
         });
     }
-    static countAppointments(petId: number) {
-        return prisma.appointment.count({ where: { petId } });
-    }
-    static async hardDelete(id: number) {
-        await prisma.pet.delete({ where: { id } });
-    }
-    static async softDelete(id: number) {
-        await prisma.pet.update({ where: { id }, data: { deletedAt: new Date() } });
+    static deleteWithAppointments(id: number): Promise<number> {
+        return prisma.$transaction(async tx => {
+            const appointments = await tx.appointment.findMany({
+                where: { petId: id },
+                select: { id: true },
+            });
+            const appointmentIds = appointments.map(appointment => appointment.id);
+
+            if (appointmentIds.length > 0) {
+                await tx.notification.deleteMany({
+                    where: { appointmentId: { in: appointmentIds } },
+                });
+                await tx.appointment.deleteMany({ where: { id: { in: appointmentIds } } });
+            }
+
+            await tx.pet.delete({ where: { id } });
+            return appointmentIds.length;
+        });
     }
     static findActiveOfUser(userId: number, id: number) {
         return prisma.pet.findFirst({ where: { id, userId, deletedAt: null }, select: { id: true } });

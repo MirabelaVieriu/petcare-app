@@ -47,13 +47,14 @@ export class PetService {
 
     private async purge(pet: { id: number } | null): Promise<Result<DeleteMode>> {
         if (!pet) return noPet();
-        const mode: DeleteMode = (await this.data.countAppointments(pet.id)) === 0 ? "hard" : "soft";
-        if (mode === "hard") await this.data.hardDelete(pet.id);
-        else await this.data.softDelete(pet.id);
+        const deletedAppointments = await this.data.deleteWithAppointments(pet.id);
 
         this.invalidate();
-        this.log.info("Pet deleted", { petId: pet.id, mode });
-        return deleted(mode);
+        this.log.info("Pet and associated appointments deleted", {
+            petId: pet.id,
+            deletedAppointments,
+        });
+        return deleted("hard");
     }
     private invalidate() {
         this.cache.removeByPattern(CachePrefix.clients);
