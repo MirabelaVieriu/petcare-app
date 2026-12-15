@@ -21,6 +21,7 @@ export const AppointmentAccessor = {
     /** Index: programările, cu numele din tabelele legate (JOIN) */
     async getEntities(): Promise<AppointmentViewModel[]> {
         const rows = await prisma.appointment.findMany({
+            where: { deletedAt: null },
             select: {
                 id: true,
                 date: true,
@@ -45,18 +46,26 @@ export const AppointmentAccessor = {
 
     /** API: toate programările */
     getAllForApi(): Promise<AppointmentApiRow[]> {
-        return prisma.appointment.findMany({ select: apiSelect, orderBy: { date: "desc" } });
+        return prisma.appointment.findMany({
+            where: { deletedAt: null },
+            select: apiSelect,
+            orderBy: { date: "desc" },
+        });
     },
 
     /** API: o programare după id */
     getByIdForApi(id: number): Promise<AppointmentApiRow | null> {
-        return prisma.appointment.findUnique({ where: { id }, select: apiSelect });
+        return prisma.appointment.findFirst({
+            where: { id, deletedAt: null },
+            select: apiSelect,
+        });
     },
 
     /** Datele pentru listele de selecție */
     async getFormOptions(): Promise<AppointmentFormOptions> {
         const [users, pets, admins] = await Promise.all([
             prisma.user.findMany({
+                where: { pets: { some: { deletedAt: null } } },
                 select: { id: true, firstName: true, lastName: true },
                 orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
             }),
@@ -136,8 +145,8 @@ export const AppointmentAccessor = {
 
     /** Pentru precompletarea formularului de edit */
     async getEntity(id: number) {
-        return prisma.appointment.findUnique({
-            where: { id },
+        return prisma.appointment.findFirst({
+            where: { id, deletedAt: null },
             select: {
                 id: true,
                 userId: true,

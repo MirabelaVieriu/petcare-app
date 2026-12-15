@@ -63,7 +63,6 @@ export const SERVICE_OPTIONS = [
     { value: "GROOMING", label: "Îngrijire", icon: "✂️" },
     { value: "TELE", label: "Teleconsult", icon: "💻" },
     { value: "HOME_VISIT", label: "Vizită la domiciliu", icon: "🏠" },
-    { value: "PETS", label: "Pet care", icon: "🐾" },
 ] as const;
 
 export type ServiceValue = (typeof SERVICE_OPTIONS)[number]["value"];

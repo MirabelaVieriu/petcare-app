@@ -57,6 +57,7 @@ export const OwnerAccessor = {
                     orderBy: { startDate: "desc" },
                 },
                 appointments: {
+                    where: { deletedAt: null },
                     select: { id: true, service: true, date: true, pet: { select: { name: true } } },
                     orderBy: { date: "desc" },
                     take: 20,

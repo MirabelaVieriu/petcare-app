@@ -34,12 +34,12 @@ export const DashboardAccessor = {
                 select: { firstName: true, lastName: true },
             }),
             db.appointment.findMany({
-                where: { date: { gte: dayStart, lt: dayEnd } },
+                where: { deletedAt: null, date: { gte: dayStart, lt: dayEnd } },
                 select: appointmentSelect,
                 orderBy: { date: "asc" },
             }),
             db.appointment.findMany({
-                where: { date: { gte: dayEnd, lt: weekEnd } },
+                where: { deletedAt: null, date: { gte: dayEnd, lt: weekEnd } },
                 select: appointmentSelect,
                 orderBy: { date: "asc" },
                 take: 5,
@@ -49,7 +49,7 @@ export const DashboardAccessor = {
             db.subscription.count({ where: { active: true } }),
             db.appointment.groupBy({
                 by: ["service"],
-                where: { date: { gte: monthStart, lt: nextMonthStart } },
+                where: { deletedAt: null, date: { gte: monthStart, lt: nextMonthStart } },
                 _count: { _all: true },
             }),
             db.plan.findMany({

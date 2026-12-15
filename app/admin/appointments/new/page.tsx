@@ -30,6 +30,7 @@ export default async function CreateAppointment() {
                         endpoint="/api/appointments"
                         method="POST"
                         lockVet
+                        requirePet
                     />
                 </div>
             </div>

@@ -70,8 +70,13 @@ export class AppointmentService {
         return dto ? success(dto) : notFound();
     }
 
-    createByVet(body: unknown, adminId: number): Promise<Result<AppointmentDto>> {
-        return this.createFrom(body, { adminId: String(adminId) });
+    async createByVet(body: unknown, adminId: number): Promise<Result<AppointmentDto>> {
+        const result = await this.validate(body, { adminId: String(adminId) });
+        if (!result.ok) return result;
+        if (result.data.petId === null) {
+            return this.reject({ petId: "Alege un animal pentru programare." });
+        }
+        return this.insert(result.data);
     }
 
     async updateByVet(id: number, body: unknown, adminId: number): Promise<Result<AppointmentDto>> {
@@ -112,9 +117,8 @@ export class AppointmentService {
         const row = validId(id) ? await this.data.getEntity(id) : null;
         if (!row) return notFound();
 
-        const mode: DeleteMode = row.date < new Date() ? "soft" : "hard";
-        if (mode === "soft") await this.data.softDelete(id);
-        else await this.data.hardDelete(id);
+        const mode: DeleteMode = "soft";
+        await this.data.softDelete(id);
 
         this.invalidate();
         await this.publishEvent("appointment.deleted", id, row, mode);
