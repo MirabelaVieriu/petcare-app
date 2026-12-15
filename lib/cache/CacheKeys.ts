@@ -8,6 +8,7 @@ export const CachePrefix = {
 
 export const CacheKeys = {
     plansAll: "plans:all",
+    plansAvailable: "plans:available",
     plan: (id: number) => `plans:id:${id}`,
     planAdmins: "plans:admins",
 

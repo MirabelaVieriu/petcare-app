@@ -73,7 +73,7 @@ export default async function UserHomePage() {
 
             <div className="grid">
                 {/* Animale */}
-                <section className="card">
+                <section className="card" id="pets">
                     <div className="cardHead">
                         <h2>🐾 Animalele mele</h2>
                         <span className="countPill">{pets.length}</span>
@@ -124,7 +124,11 @@ export default async function UserHomePage() {
                         <div className="cardHead">
                             <h2>📅 Programări viitoare</h2>
                         </div>
-                        <Link href="/user/appointments/new" className="addPetToggle">＋ Programare nouă</Link>
+                        {pets.length > 0 ? (
+                            <Link href="/user/appointments/new" className="addPetToggle">＋ Programare nouă</Link>
+                        ) : (
+                            <p>Adaugă un animal pentru a putea face programări.</p>
+                        )}
                         {appointments.length === 0 ? (
                             <div className="empty">
                                 <span>🗓️</span>
@@ -171,11 +175,23 @@ export default async function UserHomePage() {
                                         ))}
                                     </ul>
                                 )}
+                                {pets.length > 0 ? (
+                                    <Link href="/user/plans" className="addPetToggle">Alege alt plan</Link>
+                                ) : (
+                                    <p>Adaugă un animal pentru a putea alege alt plan.</p>
+                                )}
                             </>
                         ) : (
                             <div className="empty">
                                 <span>📋</span>
-                                <p>Nu ai un abonament activ.</p>
+                                {pets.length > 0 ? (
+                                    <>
+                                        <p>Nu ai un abonament activ.</p>
+                                        <Link href="/user/plans" className="addPetToggle">Vezi planurile</Link>
+                                    </>
+                                ) : (
+                                    <p>Adaugă un animal pentru a putea alege un plan.</p>
+                                )}
                             </div>
                         )}
                     </section>

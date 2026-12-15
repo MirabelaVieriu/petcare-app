@@ -39,6 +39,15 @@ export const PlanAccessor = {
         return rows.map(toViewModel);
     },
 
+    async getAvailableEntities(): Promise<PlanViewModel[]> {
+        const rows = await prisma.plan.findMany({
+            where: { archivedAt: null },
+            select: planSelect,
+            orderBy: { name: "asc" },
+        });
+        return rows.map(toViewModel);
+    },
+
     async getEntityById(id: number): Promise<PlanViewModel | null> {
         const row = await prisma.plan.findUnique({ where: { id }, select: planSelect });
         return row ? toViewModel(row) : null;

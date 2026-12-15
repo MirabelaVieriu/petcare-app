@@ -41,6 +41,7 @@ export class UserDashboardService {
                     startDate: true,
                     plan: {
                         select: {
+                            id: true,
                             name: true,
                             price: true,
                             priority: true,

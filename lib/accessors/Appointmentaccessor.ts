@@ -79,7 +79,7 @@ export const AppointmentAccessor = {
     async getFormOptionsForUser(userId: number): Promise<AppointmentFormOptions> {
         const [pets, admins] = await Promise.all([
             prisma.pet.findMany({
-                where: { userId },
+                where: { userId, deletedAt: null },
                 select: { id: true, userId: true, name: true, type: true },
                 orderBy: { name: "asc" },
             }),
@@ -99,7 +99,7 @@ export const AppointmentAccessor = {
 
     /** Regulă de business: animalul trebuie să fie al clientului ales */
     async petBelongsToUser(petId: number, userId: number): Promise<boolean> {
-        const count = await prisma.pet.count({ where: { id: petId, userId } });
+        const count = await prisma.pet.count({ where: { id: petId, userId, deletedAt: null } });
         return count > 0;
     },
     async userIsActive(userId: number): Promise<boolean> {

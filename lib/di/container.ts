@@ -28,6 +28,7 @@ import { PlanService } from "@/lib/services/PlanService";
 import { PetService } from "@/lib/services/PetService";
 import { ClientService } from "@/lib/services/ClientService";
 import { UserDashboardService } from "@/lib/services/UserDashboardService";
+import { UserPlanService } from "@/lib/services/UserPlanService";
 import { AdminDashboardService } from "@/lib/services/AdminDashboardService";
 import { InstanceIdService } from "@/lib/services/InstanceIdService";
 
@@ -57,6 +58,7 @@ export interface Cradle {
     petService: PetService;
     clientService: ClientService;
     userDashboardService: UserDashboardService;
+    userPlanService: UserPlanService;
     adminDashboardService: AdminDashboardService;
     // nivel prezentare
     appointmentsApiController: AppointmentsApiController;
@@ -108,6 +110,7 @@ function build(): AwilixContainer<Cradle> {
         petService: asClass(PetService, { lifetime }),
         clientService: asClass(ClientService, { lifetime }),
         userDashboardService: asClass(UserDashboardService, { lifetime }),
+        userPlanService: asClass(UserPlanService, { lifetime }),
         adminDashboardService: asClass(AdminDashboardService, { lifetime }),
 
         // nivel prezentare
