@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "kafka:consume": "tsx scripts/kafka-consumer.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -17,6 +18,7 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.6",
     "jose": "^6.2.15",
+    "kafkajs": "^2.2.4",
     "next": "^16.4.5",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",

@@ -4,6 +4,10 @@ import { CacheKeys, CachePrefix } from "@/lib/cache/CacheKeys";
 import type { ICache } from "@/lib/cache/ICache";
 import { toAppointmentDto, toAppointmentDtos, type AppointmentDto } from "@/lib/dto/AppointmentDto";
 import { describeError } from "@/lib/logging/describeError";
+import type {
+    AppointmentEventPublisher,
+    AppointmentEventType,
+} from "@/lib/events/AppointmentEventPublisher";
 import {
     readAppointmentJson,
     validateAppointmentForm,
@@ -14,6 +18,7 @@ import { deleted, failure, success, type DeleteMode, type Errors, type Result } 
 type Deps = { appointmentAccessor: typeof AppointmentAccessor;
     cache: ICache;
     logger: Logger;
+    appointmentEventPublisher: AppointmentEventPublisher;
 };
 
 const validId = (id: number) => Number.isInteger(id) && id > 0;
@@ -23,11 +28,13 @@ export class AppointmentService {
     private readonly data: typeof AppointmentAccessor;
     private readonly cache: ICache;
     private readonly log: Logger;
+    private readonly events: AppointmentEventPublisher;
 
-    constructor({ appointmentAccessor, cache, logger }: Deps) {
+    constructor({ appointmentAccessor, cache, logger, appointmentEventPublisher }: Deps) {
         this.data = appointmentAccessor;
         this.cache = cache;
         this.log = logger.child({ service: "AppointmentService" });
+        this.events = appointmentEventPublisher;
     }
 
     listForView() {
@@ -82,6 +89,7 @@ export class AppointmentService {
 
         this.invalidate();
         this.log.info("Appointment updated", { appointmentId: id, adminId });
+        await this.publishEvent("appointment.updated", id, v.data);
         return this.reload(id);
     }
     async createByUser(userId: number, body: unknown): Promise<Result<AppointmentDto>> {
@@ -109,6 +117,7 @@ export class AppointmentService {
         else await this.data.hardDelete(id);
 
         this.invalidate();
+        await this.publishEvent("appointment.deleted", id, row, mode);
         this.log.info("Appointment deleted", { appointmentId: id, mode });
         return deleted(mode);
     }
@@ -167,7 +176,33 @@ export class AppointmentService {
             adminId: data.adminId,
             service: data.service,
         });
+        await this.publishEvent("appointment.created", id, data);
         return this.reload(id);
+    }
+
+    private async publishEvent(
+        eventType: AppointmentEventType,
+        id: number,
+        data: Pick<AppointmentData, "userId" | "petId" | "adminId" | "service" | "date">,
+        deletionMode?: "soft" | "hard"
+    ): Promise<void> {
+        try {
+            await this.events.publish(eventType, {
+                id,
+                clientId: data.userId,
+                petId: data.petId,
+                vetId: data.adminId,
+                service: data.service,
+                date: data.date.toISOString(),
+                ...(deletionMode ? { deletionMode } : {}),
+            });
+        } catch (e) {
+            this.log.error("Appointment event could not be published to Kafka", {
+                eventType,
+                appointmentId: id,
+                ...describeError(e),
+            });
+        }
     }
     
 

@@ -23,6 +23,7 @@ import { PlanAccessor } from "@/lib/accessors/PlanAccessor";
 import { UserAccessor } from "@/lib/accessors/UserAccessor";
 
 import { AppointmentService } from "@/lib/services/AppointmentService";
+import { AppointmentEventPublisher } from "@/lib/events/AppointmentEventPublisher";
 import { PlanService } from "@/lib/services/PlanService";
 import { PetService } from "@/lib/services/PetService";
 import { ClientService } from "@/lib/services/ClientService";
@@ -51,6 +52,7 @@ export interface Cradle {
     dashboardAccessor: typeof DashboardAccessor;
     // nivel servicii
     appointmentService: AppointmentService;
+    appointmentEventPublisher: AppointmentEventPublisher;
     planService: PlanService;
     petService: PetService;
     clientService: ClientService;
@@ -100,6 +102,7 @@ function build(): AwilixContainer<Cradle> {
         accountAccessor: asValue(AccountAccessor),
         dashboardAccessor: asValue(DashboardAccessor),
         // nivel servicii
+        appointmentEventPublisher: asClass(AppointmentEventPublisher, { lifetime: Lifetime.SINGLETON }),
         appointmentService: asClass(AppointmentService, { lifetime }),
         planService: asClass(PlanService, { lifetime }),
         petService: asClass(PetService, { lifetime }),

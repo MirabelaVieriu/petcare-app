@@ -21,10 +21,26 @@ model User {
   appointments  Appointment[]
   pets          Pet[]
   subscriptions Subscription[]
+  notifications Notification[]
 
   @@index([vetId])
   @@index([createdAt])
   @@index([deletedAt])
+}
+
+model Notification {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  eventId       String   @unique
+  appointmentId Int
+  title         String
+  message       String
+  createdAt     DateTime @default(now())
+  readAt        DateTime?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }
 
 model Admin {
