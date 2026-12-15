@@ -1101,3 +1101,41 @@ button, input, select, textarea { font: inherit; }
   background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; font-weight: 800;
 }
 .modalDanger:disabled, .admBtnGhost:disabled { opacity: 0.6; cursor: wait; }
+/* ═════════ Formular înregistrare: corecturi ═════════ */
+.authForm { gap: 16px; }
+.fieldRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field { min-width: 0; }
+.field input,
+.field select { width: 100%; min-width: 0; }
+.field input::placeholder { color: #94a3b8; }
+
+/* Select în același stil ca inputurile */
+.field select {
+  padding: 13px 44px 13px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  background-color: #f8fafc;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%230f766e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  color: #1e293b;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.field select:focus {
+  outline: none;
+  background-color: #fff;
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.15);
+}
+.field select:invalid { color: #94a3b8; }
+.field select option { color: #1e293b; }
+
+.optional { font-style: normal; font-weight: 600; color: #94a3b8; }
+.fieldHint { color: #94a3b8; font-size: 0.8rem; }
+
+@media (max-width: 900px) {
+  .fieldRow { grid-template-columns: 1fr; }
+}

@@ -53,8 +53,9 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     const vetRaw = str(formData, "vetId");
     const password = String(formData.get("password") ?? "");
     const confirm = String(formData.get("confirm") ?? "");
-
-    if (!firstName || !lastName || !phone || !email) return { error: "Completează toate câmpurile." };
+    
+    if (!firstName || !lastName || !email) return { error: "Completează prenumele, numele și emailul." };
+    if (phone && !/^\+?[0-9 ().-]{7,20}$/.test(phone)) return { error: "Număr de telefon invalid." };
     if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Email invalid." };
     if (password.length < 8) return { error: "Parola trebuie să aibă minim 8 caractere." };
     if (password !== confirm) return { error: "Parolele nu coincid." };

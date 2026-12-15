@@ -41,10 +41,11 @@ export default function AuthForm({ mode, role = "user",vets=[] }: Props) {
                             </label>
                         </div>
                         <label className="field">
-                            <span>Telefon</span>
+                            <span>Telefon <em className="optional">(opțional)</em></span>
                             <input name="phone" type="tel" required autoComplete="tel" />
                         </label>
                         {vets.length > 0 && (
+
                             <label className="field">
                                 <span>Veterinarul tău</span>
                                 <select name="vetId" required defaultValue="">
