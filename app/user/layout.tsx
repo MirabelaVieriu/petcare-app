@@ -2,9 +2,14 @@ import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/guards";
 import { logoutAction } from "@/lib/actions/auth";
 import { nunito } from "@/lib/fonts";
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 
 export default async function UserLayout({ children }: { children: ReactNode }) {
     const user = await requireUser();
+    const unreadNotifications = await prisma.notification.count({
+        where: { userId: user.id, readAt: null },
+    });
 
     return (
         <div className={`clientShell ${nunito.className}`}>
@@ -19,6 +24,9 @@ export default async function UserLayout({ children }: { children: ReactNode }) 
 
                 <div className="topbarRight">
                     <span>{user.firstName} {user.lastName}</span>
+                    <Link href="/user/notifications" className="notificationNav">
+                        🔔 Notificări{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
+                    </Link>
                     <form action={logoutAction}>
                         <button type="submit" className="logoutBtn">Delogare</button>
                     </form>
