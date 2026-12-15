@@ -5,6 +5,7 @@ import AddPetButton from "@/components/pets/AddPetButton";
 import ConfirmDeleteButton from "@/components/user/ConfirmDeleteButton";
 import Link from "next/link";
 import {scope} from "@/lib/di/container";
+import styles from "./user.module.css";
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Bucharest";
@@ -28,42 +29,42 @@ export default async function UserHomePage() {
     });
 
     return (
-        <>
+        <div className={styles.dashboard}>
             {/* Antet */}
-            <section className="hero">
+            <section className={styles.hero}>
                 <div>
-                    <p className="date">{today}</p>
+                    <p className={styles.date}>{today}</p>
                     <h1>Bună, {user.firstName}! 👋</h1>
-                    <p className="heroText">
+                    <p className={styles.heroText}>
                         {pets.length === 0
                             ? "Începe prin a-ți adăuga primul animal de companie."
                             : "Iată un rezumat al animalelor, programărilor și abonamentului tău."}
                     </p>
                 </div>
-                <div className="heroArt" aria-hidden>
+                <div className={styles.heroArt} aria-hidden>
                     <span>🐶</span>
                     <span>🐱</span>
                 </div>
             </section>
 
             {/* Statistici */}
-            <div className="stats">
-                <div className="statCard mint">
-                    <span className="statIcon">🐾</span>
+            <div className={styles.stats}>
+                <div className={`${styles.statCard} ${styles.mint}`}>
+                    <span className={styles.statIcon}>🐾</span>
                     <div>
                         <strong>{pets.length}</strong>
                         <small>{pets.length === 1 ? "Animal" : "Animale"}</small>
                     </div>
                 </div>
-                <div className="statCard sky">
-                    <span className="statIcon">📅</span>
+                <div className={`${styles.statCard} ${styles.sky}`}>
+                    <span className={styles.statIcon}>📅</span>
                     <div>
                         <strong>{upcomingCount}</strong>
                         <small>Programări viitoare</small>
                     </div>
                 </div>
-                <div className="statCard peach">
-                    <span className="statIcon">⭐</span>
+                <div className={`${styles.statCard} ${styles.peach}`}>
+                    <span className={styles.statIcon}>⭐</span>
                     <div>
                         <strong>{subscription ? subscription.plan.name : "—"}</strong>
                         <small>Abonament activ</small>
@@ -71,27 +72,27 @@ export default async function UserHomePage() {
                 </div>
             </div>
 
-            <div className="grid">
+            <div className={styles.grid}>
                 {/* Animale */}
-                <section className="card" id="pets">
-                    <div className="cardHead">
+                <section className={`${styles.card} ${styles.petsCard}`} id="pets">
+                    <div className={styles.cardHead}>
                         <h2>🐾 Animalele mele</h2>
-                        <span className="countPill">{pets.length}</span>
+                        <span className={styles.countPill}>{pets.length}</span>
                     </div>
 
                     <AddPetButton endpoint="/api/me/pets" />
 
                     {pets.length === 0 ? (
-                        <div className="empty">
+                        <div className={styles.empty}>
                             <span>🐶</span>
                             <p>Nu ai adăugat încă niciun animal.</p>
                         </div>
                     ) : (
-                        <div className="clientPetsList">
+                        <div className={styles.clientPetsList}>
                             {pets.map(p => (
-                                <div key={p.id} className="clientPetItem">
-                                    <div className="clientPetAvatar">{petEmoji(p.type)}</div>
-                                    <div className="clientPetInfo">
+                                <div key={p.id} className={styles.clientPetItem}>
+                                    <div className={styles.clientPetAvatar}>{petEmoji(p.type)}</div>
+                                    <div className={styles.clientPetInfo}>
                                         <strong>{p.name}</strong>
                                         <span>
                                             {[p.type, p.breed, p.age !== null ? `${p.age} ani` : null]
@@ -118,31 +119,31 @@ export default async function UserHomePage() {
                     )}
                 </section>
 
-                <div className="side">
+                <div className={styles.side}>
                     {/* Programări */}
-                    <section className="card">
-                        <div className="cardHead">
+                    <section className={styles.card}>
+                        <div className={styles.cardHead}>
                             <h2>📅 Programări viitoare</h2>
                         </div>
                         {pets.length > 0 ? (
                             <Link href="/user/appointments/new" className="addPetToggle">＋ Programare nouă</Link>
                         ) : (
-                            <p>Adaugă un animal pentru a putea face programări.</p>
+                            <p className={styles.hint}>Adaugă un animal pentru a putea face programări.</p>
                         )}
                         {appointments.length === 0 ? (
-                            <div className="empty">
+                            <div className={styles.empty}>
                                 <span>🗓️</span>
                                 <p>Nu ai programări viitoare.</p>
                             </div>
                         ) : (
-                            <ul className="upcoming">
+                            <ul className={styles.upcoming}>
                                 {appointments.map(a => (
                                     <li key={a.id}>
                                         <div>
-                                            <span className={`badge svc${a.service}`}>{serviceLabel(a.service)}</span>
-                                            {a.pet && <small className="apptPet"> · {a.pet.name}</small>}
+                                            <span className={`${styles.badge} ${styles[`svc${a.service}`] ?? ""}`}>{serviceLabel(a.service)}</span>
+                                            {a.pet && <small className={styles.apptPet}> · {a.pet.name}</small>}
                                         </div>
-                                        <span className="upDate">{fmt(a.date)}</span>
+                                        <span className={styles.upDate}>{fmt(a.date)}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -150,27 +151,27 @@ export default async function UserHomePage() {
                     </section>
 
                     {/* Abonament */}
-                    <section className="card">
-                        <div className="cardHead">
+                    <section className={styles.card}>
+                        <div className={styles.cardHead}>
                             <h2>⭐ Abonamentul meu</h2>
                         </div>
 
                         {subscription ? (
                             <>
-                                <div className="planName">
+                                <div className={styles.planName}>
                                     <span>{subscription.plan.name}</span>
-                                    <span className="price">{subscription.plan.price} lei</span>
+                                    <span className={styles.price}>{subscription.plan.price} lei</span>
                                 </div>
-                                <p className="planNote">
+                                <p className={styles.planNote}>
                                     Activ din {fmtDay(subscription.startDate)}
                                     {subscription.plan.priority ? " · Prioritate la programări" : ""}
                                 </p>
                                 {subscription.plan.services.length > 0 && (
-                                    <ul className="upcoming">
+                                    <ul className={styles.upcoming}>
                                         {subscription.plan.services.map(s => (
                                             <li key={s.service}>
-                                                <span className="upService">{serviceLabel(s.service)}</span>
-                                                <span className="upDate">{s.perMonth} / lună</span>
+                                                <span className={styles.upService}>{serviceLabel(s.service)}</span>
+                                                <span className={styles.upDate}>{s.perMonth} / lună</span>
                                             </li>
                                         ))}
                                     </ul>
@@ -178,11 +179,11 @@ export default async function UserHomePage() {
                                 {pets.length > 0 ? (
                                     <Link href="/user/plans" className="addPetToggle">Alege alt plan</Link>
                                 ) : (
-                                    <p>Adaugă un animal pentru a putea alege alt plan.</p>
+                                    <p className={styles.hint}>Adaugă un animal pentru a putea alege alt plan.</p>
                                 )}
                             </>
                         ) : (
-                            <div className="empty">
+                            <div className={styles.empty}>
                                 <span>📋</span>
                                 {pets.length > 0 ? (
                                     <>
@@ -198,12 +199,12 @@ export default async function UserHomePage() {
 
                     {/* Veterinar */}
                     {vet && (
-                        <section className="card">
-                            <div className="cardHead">
+                        <section className={styles.card}>
+                            <div className={styles.cardHead}>
                                 <h2>🩺 Veterinarul tău</h2>
                             </div>
-                            <div className="vetCard">
-                                <div className="vetAvatar">🩺</div>
+                            <div className={styles.vetCard}>
+                                <div className={styles.vetAvatar}>🩺</div>
                                 <div>
                                     <strong>{vet.firstName} {vet.lastName}</strong>
                                     <small style={{ display: "block" }}>Nr: {vet.phone}</small>
@@ -213,6 +214,6 @@ export default async function UserHomePage() {
                     )}
                 </div>
             </div>
-        </>
+        </div>
     );
 }

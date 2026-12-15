@@ -60,7 +60,7 @@ export const emptyAppointmentForm: AppointmentFormValues = {
 export const SERVICE_OPTIONS = [
     { value: "CONSULT", label: "Consult", icon: "🩺" },
     { value: "VACCINE", label: "Vaccinare", icon: "💉" },
-    { value: "GROOMING", label: "Grooming", icon: "✂️" },
+    { value: "GROOMING", label: "Îngrijire", icon: "✂️" },
     { value: "TELE", label: "Teleconsult", icon: "💻" },
     { value: "HOME_VISIT", label: "Vizită la domiciliu", icon: "🏠" },
     { value: "PETS", label: "Pet care", icon: "🐾" },
