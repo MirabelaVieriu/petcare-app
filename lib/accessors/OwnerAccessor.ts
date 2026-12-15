@@ -12,6 +12,7 @@ export const OwnerAccessor = {
                 email: true,
                 phone: true,
                 pets: {
+                    where: { deletedAt: null },
                     select: { id: true, name: true, type: true, breed: true, age: true },
                     orderBy: { name: "asc" },
                 },
@@ -47,6 +48,7 @@ export const OwnerAccessor = {
                 email: true,
                 phone: true,
                 pets: {
+                    where: { deletedAt: null },
                     select: { id: true, name: true, type: true, breed: true, age: true },
                     orderBy: { name: "asc" },
                 },

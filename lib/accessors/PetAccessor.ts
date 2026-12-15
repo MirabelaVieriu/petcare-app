@@ -50,6 +50,16 @@ export class PetAccessor {
             return appointmentIds.length;
         });
     }
+    static softDeleteAndDetachAppointments(id: number): Promise<number> {
+        return prisma.$transaction(async tx => {
+            const detached = await tx.appointment.updateMany({
+                where: { petId: id },
+                data: { petId: null },
+            });
+            await tx.pet.update({ where: { id }, data: { deletedAt: new Date() } });
+            return detached.count;
+        });
+    }
     static findActiveOfUser(userId: number, id: number) {
         return prisma.pet.findFirst({ where: { id, userId, deletedAt: null }, select: { id: true } });
     }

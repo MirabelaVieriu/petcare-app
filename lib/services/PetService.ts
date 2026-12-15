@@ -37,7 +37,16 @@ export class PetService {
 
     async removeOwned(userId: number, petId: number): Promise<Result<DeleteMode>> {
         const pet = validId(petId) ? await this.data.findActiveOfUser(userId, petId) : null;
-        return this.purge(pet);
+        if (!pet) return noPet();
+
+        const detachedAppointments = await this.data.softDeleteAndDetachAppointments(pet.id);
+        this.invalidate();
+        this.log.info("Pet soft-deleted by owner", {
+            petId: pet.id,
+            userId,
+            detachedAppointments,
+        });
+        return deleted("soft");
     }
 
     async removeForVet(adminId: number, petId: number): Promise<Result<DeleteMode>> {

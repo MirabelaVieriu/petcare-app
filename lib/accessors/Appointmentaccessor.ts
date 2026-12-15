@@ -61,6 +61,7 @@ export const AppointmentAccessor = {
                 orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
             }),
             prisma.pet.findMany({
+                where: { deletedAt: null },
                 select: { id: true, userId: true, name: true, type: true },
                 orderBy: { name: "asc" },
             }),
